@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AreaAlunoVitrine } from "@/components/site/AreaAlunoVitrine";
 import { ComoFunciona } from "@/components/site/ComoFunciona";
+import { SecaoDepoimentos, SecaoEquipe, SecaoFotos } from "@/components/site/ConteudoDaAcademia";
 import { CtaFinal } from "@/components/site/CtaFinal";
 import { perguntasFrequentes } from "@/components/site/faq";
 import { FrentesFamilia } from "@/components/site/FrentesFamilia";
@@ -58,9 +59,12 @@ function Home() {
     <SiteLayout>
       <HeroLanding />
       <FrentesFamilia />
+      <SecaoFotos />
+      <SecaoEquipe />
       <FaixaMefe />
       <AreaAlunoVitrine />
       <ComoFunciona />
+      <SecaoDepoimentos />
       <PlanosDestaque />
       <SecaoOndeEstamos />
       <SecaoFaq itens={perguntasFrequentes} />

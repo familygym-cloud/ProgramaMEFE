@@ -1,5 +1,6 @@
+import { conteudoDaAcademia, linkDoInstagram, rotuloDosDias } from "@/lib/conteudo-da-academia";
 import type { ReactNode } from "react";
-import { MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { Clock, Instagram, type LucideIcon, MapPin, MessageCircle, Phone } from "lucide-react";
 import {
   contatoDaAcademia,
   destinoMatricula,
@@ -94,6 +95,7 @@ export function DadosDeContato({
   mensagem?: string;
 }) {
   const { whatsapp, telefone, endereco } = contato;
+  const { horarios, instagram } = conteudoDaAcademia;
   if (!whatsapp && !telefone && !endereco) return null;
   return (
     <ul className="space-y-4">
@@ -120,6 +122,28 @@ export function DadosDeContato({
       {endereco ? (
         <Linha icone={MapPin} rotulo="Endereço">
           {endereco}
+        </Linha>
+      ) : null}
+      {horarios.length > 0 ? (
+        <Linha icone={Clock} rotulo="Horário de funcionamento">
+          {horarios.map((h) => (
+            <p key={h.dias.join()}>
+              {rotuloDosDias(h.dias)}: {h.abre} às {h.fecha}
+            </p>
+          ))}
+        </Linha>
+      ) : null}
+      {instagram ? (
+        <Linha icone={Instagram} rotulo="Instagram">
+          <a
+            href={linkDoInstagram(instagram)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={CLASSE_LINK_CONTATO}
+          >
+            @{instagram}
+            <span className="sr-only"> (abre em outra aba)</span>
+          </a>
         </Linha>
       ) : null}
     </ul>
