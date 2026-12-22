@@ -1,5 +1,11 @@
 // SEO técnico: mapa do site, robots.txt e os dados estruturados da academia para o Google. Tudo
 // parte do endereço do site (VITE_SITE_URL); sem ele, não inventamos domínio.
+import {
+  conteudoDaAcademia,
+  linkDoInstagram,
+  type ConteudoDaAcademia,
+  type Dia,
+} from "@/lib/conteudo-da-academia";
 import type { ContatoAcademia } from "./site";
 
 type Rota = { caminho: string; prioridade: number; frequencia: "weekly" | "monthly" | "yearly" };
@@ -97,7 +103,21 @@ export function endereco(texto: string): Endereco {
 }
 
 /** Dados estruturados da academia. Não inclui preço: os valores dos planos não são públicos. */
-export function dadosDaAcademia(base: string | null, contato: ContatoAcademia) {
+const DIA_NA_BUSCA: Record<Dia, string> = {
+  seg: "Monday",
+  ter: "Tuesday",
+  qua: "Wednesday",
+  qui: "Thursday",
+  sex: "Friday",
+  sab: "Saturday",
+  dom: "Sunday",
+};
+
+export function dadosDaAcademia(
+  base: string | null,
+  contato: ContatoAcademia,
+  { horarios, instagram }: Pick<ConteudoDaAcademia, "horarios" | "instagram"> = conteudoDaAcademia,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "ExerciseGym",
@@ -109,5 +129,16 @@ export function dadosDaAcademia(base: string | null, contato: ContatoAcademia) {
       ? { telephone: `+${contato.whatsapp ?? contato.telefone}` }
       : {}),
     ...(contato.endereco ? { address: endereco(contato.endereco) } : {}),
+    ...(horarios.length > 0
+      ? {
+          openingHoursSpecification: horarios.map((h) => ({
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: h.dias.map((d) => DIA_NA_BUSCA[d]),
+            opens: h.abre,
+            closes: h.fecha,
+          })),
+        }
+      : {}),
+    ...(instagram ? { sameAs: [linkDoInstagram(instagram)] } : {}),
   };
 }
