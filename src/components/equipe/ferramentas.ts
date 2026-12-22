@@ -9,6 +9,7 @@ import {
   Plug,
   Ruler,
   ShieldCheck,
+  Sun,
   Tags,
   UserPlus,
   Wallet,
@@ -22,6 +23,7 @@ export const CLASSE_CHIP =
 /** Todas as telas da equipe, na ordem do menu. Cada perfil vê só as áreas que pode usar. */
 export const FERRAMENTAS = [
   { to: "/dashboard", rotulo: "Painel", Icone: LayoutDashboard, area: "relatorios" },
+  { to: "/hoje", rotulo: "Hoje", Icone: Sun, area: "financeiro" },
   { to: "/alunos", rotulo: "Alunos", Icone: UserPlus, area: "alunos" },
   { to: "/aulas", rotulo: "Aulas", Icone: CalendarCheck, area: "aulas" },
   { to: "/financeiro", rotulo: "Financeiro", Icone: Wallet, area: "financeiro" },
