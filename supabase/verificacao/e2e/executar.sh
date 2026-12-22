@@ -60,7 +60,7 @@ verificar() { # $1 = título, resto = argumentos de fumaca.mjs
 }
 
 CHAVES="--var SUPABASE_SERVICE_ROLE_KEY:sb_secret_teste --var STAFF_BOOTSTRAP_EMAIL:gestor@exemplo.com"
-TELAS="/dashboard,/dashboard?aba=aulas,/dashboard?aba=treinos,/dashboard?aba=captacao,/dashboard?aba=catraca,/dashboard?aba=seguranca,/vinculos,/dados-pessoais,/interessados,/integracoes,/financeiro,/aulas,/termos,/planos,/prescricao-treinos,/registrar-avaliacao,/formularios-mefe,/diagnostico,/alunos"
+TELAS="/dashboard,/dashboard?aba=aulas,/dashboard?aba=treinos,/dashboard?aba=captacao,/dashboard?aba=catraca,/dashboard?aba=seguranca,/vinculos,/dados-pessoais,/interessados,/integracoes,/financeiro,/aulas,/termos,/planos,/prescricao-treinos,/registrar-avaliacao,/formularios-mefe,/diagnostico,/alunos,/hoje"
 
 if quero telas; then
   subir "CHAVE_SECRETA=sb_secret_teste PAPEIS=staff" "$CHAVES"
@@ -82,6 +82,12 @@ if quero financeiro; then
   node supabase/verificacao/e2e/fluxo-correcoes.mjs || FALHAS=$((FALHAS + 1))
   echo "== recepção: recibo de pagamento (conteúdo, impressão em uma folha, parcela em aberto, id inválido)"
   node supabase/verificacao/e2e/fluxo-recibo.mjs || FALHAS=$((FALHAS + 1))
+fi
+
+if quero hoje; then
+  subir "CHAVE_SECRETA=sb_secret_teste PAPEIS=recepcao" "$CHAVES"
+  echo "== recepção: tela Hoje (vencimentos, atrasos, aulas e pedidos do site)"
+  node supabase/verificacao/e2e/fluxo-hoje.mjs || FALHAS=$((FALHAS + 1))
 fi
 
 if quero diagnostico; then

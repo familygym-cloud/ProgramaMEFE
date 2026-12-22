@@ -62,6 +62,8 @@ export function podeAcessar(papeis: readonly string[], area: Area): boolean {
 /** Rotas protegidas por área. `/vinculos` aparece aqui, mas a ativação do primeiro staff é tratada à parte. */
 const AREA_DA_ROTA: readonly (readonly [string, Area])[] = [
   ["/dashboard", "relatorios"],
+  // A tela do dia junta cobrança, aulas e pedidos do site: é da gestão e da recepção.
+  ["/hoje", "financeiro"],
   ["/alunos", "alunos"],
   ["/relatorio-aluno", "relatorios"],
   ["/aulas", "aulas"],
@@ -93,11 +95,11 @@ export function temMenuDaEquipe(pathname: string): boolean {
 }
 
 /** Primeira tela de cada perfil depois do login. */
-export type DestinoDaEquipe = "/dashboard" | "/alunos" | "/prescricao-treinos" | "/aulas";
+export type DestinoDaEquipe = "/dashboard" | "/hoje" | "/prescricao-treinos" | "/aulas";
 
 export function destinoDaEquipe(papeis: readonly string[]): DestinoDaEquipe {
   if (podeAcessar(papeis, "relatorios")) return "/dashboard";
-  if (podeAcessar(papeis, "alunos")) return "/alunos";
+  if (podeAcessar(papeis, "financeiro")) return "/hoje";
   if (podeAcessar(papeis, "treinos")) return "/prescricao-treinos";
   return "/aulas";
 }

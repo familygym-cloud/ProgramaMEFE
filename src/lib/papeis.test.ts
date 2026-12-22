@@ -101,7 +101,7 @@ describe("areaDaRota", () => {
 describe("destinoDaEquipe", () => {
   it("leva cada perfil para uma tela que ele pode abrir", () => {
     expect(destinoDaEquipe(["staff"])).toBe("/dashboard");
-    expect(destinoDaEquipe(["recepcao"])).toBe("/alunos");
+    expect(destinoDaEquipe(["recepcao"])).toBe("/hoje");
     expect(destinoDaEquipe(["professor"])).toBe("/prescricao-treinos");
     for (const papel of ["staff", "recepcao", "professor"]) {
       const destino = destinoDaEquipe([papel]);
