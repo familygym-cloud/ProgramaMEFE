@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -52,12 +52,6 @@ export function MolduraFormularios({
               </span>
             )}
           </nav>
-          <Link
-            to="/dashboard"
-            className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/15 px-4 text-sm font-medium text-foreground/90 transition-colors hover:border-foreground/30 hover:bg-foreground/5"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> Painel
-          </Link>
         </div>
       </header>
       {children}

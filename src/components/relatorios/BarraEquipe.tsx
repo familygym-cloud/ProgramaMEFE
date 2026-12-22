@@ -1,57 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  CalendarCheck,
-  ClipboardList,
-  Dumbbell,
-  FileLock2,
-  Inbox,
-  Link2,
-  LogIn,
-  LogOut,
-  Plug,
-  Ruler,
-  ShieldCheck,
-  Tags,
-  UserPlus,
-  UserRound,
-  Wallet,
-} from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { LogIn, LogOut, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
+import { CLASSE_CHIP, FERRAMENTAS } from "@/components/equipe/ferramentas";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { podeAcessar, ROTULO_PAPEL, type Area } from "@/lib/papeis";
+import { podeAcessar, ROTULO_PAPEL } from "@/lib/papeis";
 import { papeisDoUsuario } from "@/lib/staff";
 import type { PerfilAcesso } from "@/lib/relatorios/perfil";
 import { cn } from "@/lib/utils";
-
-const CLASSE_CHIP =
-  "min-h-11 shrink-0 gap-2 rounded-full border-brand-yellow/40 bg-transparent px-3 text-xs uppercase tracking-wider text-brand-onblack hover:bg-brand-yellow hover:text-brand-black sm:px-4 sm:tracking-widest";
-
-const FERRAMENTAS = [
-  { to: "/alunos", rotulo: "Alunos", Icone: UserPlus, area: "alunos" },
-  { to: "/aulas", rotulo: "Aulas", Icone: CalendarCheck, area: "aulas" },
-  { to: "/financeiro", rotulo: "Financeiro", Icone: Wallet, area: "financeiro" },
-  { to: "/planos", rotulo: "Planos", Icone: Tags, area: "planos" },
-  { to: "/termos", rotulo: "Termos", Icone: ShieldCheck, area: "termos" },
-  { to: "/vinculos", rotulo: "Vínculos", Icone: Link2, area: "vinculos" },
-  { to: "/interessados", rotulo: "Interessados", Icone: Inbox, area: "interessados" },
-  { to: "/integracoes", rotulo: "Integrações", Icone: Plug, area: "vinculos" },
-  { to: "/dados-pessoais", rotulo: "Dados (LGPD)", Icone: FileLock2, area: "relatorios" },
-  { to: "/prescricao-treinos", rotulo: "Treinos", Icone: Dumbbell, area: "treinos" },
-  { to: "/registrar-avaliacao", rotulo: "Avaliação", Icone: Ruler, area: "avaliacoes" },
-  {
-    to: "/formularios-mefe",
-    rotulo: "Formulários MEFE",
-    Icone: ClipboardList,
-    area: "formularios",
-  },
-] as const satisfies readonly {
-  to: string;
-  rotulo: string;
-  Icone: ComponentType<{ className?: string }>;
-  area: Area;
-}[];
 
 const ROTULO_PERFIL: Record<PerfilAcesso, string> = {
   staff: "Perfil equipe",

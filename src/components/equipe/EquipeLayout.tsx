@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ClipboardList, Dumbbell } from "lucide-react";
+import { ClipboardList, Dumbbell } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
@@ -69,13 +69,6 @@ export function EquipeLayout({
               <ClipboardList className="size-4" aria-hidden /> Avaliação
             </Link>
           </nav>
-
-          <Link
-            to="/dashboard"
-            className="order-2 ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/15 px-4 text-sm font-medium text-foreground/90 transition-colors hover:border-foreground/30 hover:bg-foreground/5 sm:order-3"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> Painel
-          </Link>
         </div>
       </header>
 

@@ -6,6 +6,7 @@ import {
   ehEquipe,
   PAPEIS_POR_AREA,
   podeAcessar,
+  temMenuDaEquipe,
 } from "./papeis";
 
 describe("podeAcessar", () => {
@@ -106,6 +107,19 @@ describe("destinoDaEquipe", () => {
       const destino = destinoDaEquipe([papel]);
       const area = areaDaRota(destino);
       if (area) expect(podeAcessar([papel], area)).toBe(true);
+    }
+  });
+});
+
+describe("temMenuDaEquipe", () => {
+  it("desenha o menu nas ferramentas da equipe e no diagnóstico", () => {
+    for (const c of ["/alunos", "/financeiro/", "/aulas", "/prescricao-treinos", "/diagnostico"]) {
+      expect(temMenuDaEquipe(c), c).toBe(true);
+    }
+  });
+  it("não repete a barra do painel nem aparece no recibo e na área do aluno", () => {
+    for (const c of ["/dashboard", "/relatorio-aluno/x", "/recibo/x", "/app", "/app/seguranca"]) {
+      expect(temMenuDaEquipe(c), c).toBe(false);
     }
   });
 });

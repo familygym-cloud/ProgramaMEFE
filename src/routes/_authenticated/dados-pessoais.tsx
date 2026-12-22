@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Download, Loader2, Trash2 } from "lucide-react";
+import { Download, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -187,16 +187,6 @@ function DadosPessoais() {
               <p className="text-xs text-brand-onblack/60">Pedidos do titular (LGPD)</p>
             </div>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="gap-2 rounded-full border-brand-yellow/40 bg-transparent text-xs uppercase tracking-widest text-brand-onblack hover:bg-brand-yellow hover:text-brand-black"
-          >
-            <Link to="/dashboard">
-              <ArrowLeft className="size-3.5" /> Painel
-            </Link>
-          </Button>
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-8">

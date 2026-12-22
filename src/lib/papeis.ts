@@ -83,6 +83,15 @@ export function areaDaRota(pathname: string): Area | null {
   return achada ? achada[1] : null;
 }
 
+/**
+ * Telas em que o layout desenha o menu da equipe. O painel e o relatório do aluno já têm a própria
+ * barra; recibo (para imprimir) e área do aluno ficam sem menu.
+ */
+export function temMenuDaEquipe(pathname: string): boolean {
+  if (/^\/(dashboard|relatorio-aluno)(\/|$)/.test(pathname)) return false;
+  return areaDaRota(pathname) !== null || /^\/diagnostico\/?$/.test(pathname);
+}
+
 /** Primeira tela de cada perfil depois do login. */
 export type DestinoDaEquipe = "/dashboard" | "/alunos" | "/prescricao-treinos" | "/aulas";
 
