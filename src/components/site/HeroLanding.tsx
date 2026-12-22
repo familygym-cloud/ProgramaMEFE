@@ -145,12 +145,8 @@ export function HeroLanding() {
               </Link>
             ) : (
               <>
-                <Link
-                  to="/auth"
-                  search={{ modo: "signup" }}
-                  className={botaoMarca("primario", "lg")}
-                >
-                  Criar conta <ArrowRight />
+                <Link to="/comece" className={botaoMarca("primario", "lg")}>
+                  Quero me matricular <ArrowRight />
                 </Link>
                 <Link to="/auth" className={botaoMarca("secundario", "lg")}>
                   Entrar
