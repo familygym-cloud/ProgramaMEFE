@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -23,7 +24,13 @@ import {
 } from "@/components/ui/select";
 import { hojeBrasilia, somarMeses } from "@/lib/datas";
 import { traduzErroServidor } from "@/lib/erros-servidor";
-import { mesDe, referenciaDoMes } from "@/lib/mensalidades";
+import {
+  aplicarReajuste,
+  lerReajuste,
+  MAX_REAJUSTE,
+  mesDe,
+  referenciaDoMes,
+} from "@/lib/mensalidades";
 import { gerarMensalidadesDoMes, previaMensalidadesDoMes } from "@/lib/mensalidades.functions";
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -59,6 +66,10 @@ export function GerarMensalidades({
   const gerar = useServerFn(gerarMensalidadesDoMes);
   const [mes, setMes] = useState(mesDe(hoje));
   const [fora, setFora] = useState<ReadonlySet<string>>(new Set());
+  const [textoDoReajuste, setTextoDoReajuste] = useState("");
+  const reajuste = lerReajuste(textoDoReajuste);
+  const reajusteInvalido = Number.isNaN(reajuste);
+  const percentual = reajusteInvalido ? 0 : reajuste;
 
   const consulta = useQuery({
     queryKey: ["previa-mensalidades", mes],
@@ -68,14 +79,20 @@ export function GerarMensalidades({
   });
   const lista = useMemo(() => consulta.data ?? [], [consulta.data]);
   const escolhidas = useMemo(() => lista.filter((c) => !fora.has(c.alunoId)), [lista, fora]);
-  const total = escolhidas.reduce((s, c) => s + c.valor, 0);
+  const total = escolhidas.reduce((s, c) => s + aplicarReajuste(c.valor, percentual), 0);
 
   useEffect(() => {
     if (aberto) setFora(new Set());
   }, [aberto, mes]);
 
+  // O reajuste não fica "lembrado": aplicar de novo sem querer somaria um aumento sobre o outro.
+  useEffect(() => {
+    if (aberto) setTextoDoReajuste("");
+  }, [aberto]);
+
   const confirmar = useMutation({
-    mutationFn: () => gerar({ data: { mes, alunoIds: escolhidas.map((c) => c.alunoId) } }),
+    mutationFn: () =>
+      gerar({ data: { mes, alunoIds: escolhidas.map((c) => c.alunoId), reajuste: percentual } }),
     onSuccess: (r) => {
       toast.success(
         r.geradas === 1 ? "1 mensalidade gerada." : `${r.geradas} mensalidades geradas.`,
@@ -120,6 +137,33 @@ export function GerarMensalidades({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="reajuste-das-mensalidades">Reajuste (%), opcional</Label>
+            <Input
+              id="reajuste-das-mensalidades"
+              inputMode="decimal"
+              value={textoDoReajuste}
+              onChange={(e) => setTextoDoReajuste(e.target.value)}
+              placeholder="Ex.: 5"
+              maxLength={6}
+              aria-invalid={reajusteInvalido}
+              aria-describedby="ajuda-do-reajuste"
+              className="min-h-11 sm:max-w-xs"
+            />
+            <p
+              id="ajuda-do-reajuste"
+              className={
+                reajusteInvalido ? "text-sm text-destructive" : "text-sm text-muted-foreground"
+              }
+            >
+              {reajusteInvalido
+                ? `Digite um número de 0 a ${MAX_REAJUSTE}, como 5 ou 7,5.`
+                : percentual > 0
+                  ? "Aplique uma vez só: nos próximos meses o valor novo já se repete. Parcelas já lançadas não mudam."
+                  : "Deixe vazio para repetir o mesmo valor."}
+            </p>
           </div>
 
           {consulta.isLoading ? (
@@ -190,7 +234,14 @@ export function GerarMensalidades({
                           </span>
                         </td>
                         <td className="px-3 py-2 tabular-nums">{dataBR(c.vencimento)}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{moeda(c.valor)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {moeda(aplicarReajuste(c.valor, percentual))}
+                          {percentual > 0 ? (
+                            <span className="block text-xs text-muted-foreground">
+                              antes {moeda(c.valor)}
+                            </span>
+                          ) : null}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -214,7 +265,7 @@ export function GerarMensalidades({
           </Button>
           <Button
             type="button"
-            disabled={escolhidas.length === 0 || confirmar.isPending}
+            disabled={escolhidas.length === 0 || reajusteInvalido || confirmar.isPending}
             onClick={() => confirmar.mutate()}
             className="min-h-11 gap-2 rounded-full"
           >

@@ -29,6 +29,11 @@ Botão **Gerar mensalidades do mês**. Escolha o mês e confira a lista. Entram 
 parcela é de um mês anterior**; o valor, a forma de pagamento e o dia do vencimento **repetem a última parcela**.
 Desmarque quem não deve receber e confirme.
 
+**Reajuste anual.** O campo **Reajuste (%)** aumenta o valor das parcelas que estão sendo geradas e mostra o antes e
+o depois. Vai de 0 a 50%. Aplique **uma vez só**: nos meses seguintes o sistema repete o valor novo, e digitar o
+percentual de novo somaria outro aumento. Parcelas já lançadas (inclusive contratos parcelados) não mudam; para
+essas, use **Editar**. Quem fica desmarcado não é reajustado nem cobrado naquele mês.
+
 Ficam de fora, de propósito:
 
 - quem **já tem parcela naquele mês** (ou em mês posterior): repetir a geração não duplica nada;

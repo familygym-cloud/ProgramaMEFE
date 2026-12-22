@@ -3,6 +3,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hojeBrasilia } from "@/lib/datas";
 import { LimiteDeUso } from "@/lib/limite-de-uso";
 import {
+  aplicarReajuste,
+  lerReajuste,
   mensalidadesDoMes,
   mesValido,
   montarLancamento,
@@ -152,13 +154,15 @@ export const previaMensalidadesDoMes = createServerFn({ method: "GET" })
  */
 export const gerarMensalidadesDoMes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { mes: string; alunoIds: string[] }) => {
+  .inputValidator((input: { mes: string; alunoIds: string[]; reajuste?: number }) => {
     const mes = validarMes(input);
     const ids = (input as { alunoIds?: unknown }).alunoIds;
     if (!Array.isArray(ids) || ids.length === 0 || ids.length > 1000 || !ids.every(ehUuid)) {
       throw new Error("Escolha ao menos um aluno.");
     }
-    return { mes, alunoIds: ids as string[] };
+    const reajuste = lerReajuste(input.reajuste);
+    if (Number.isNaN(reajuste)) throw new Error("O reajuste vai de 0% a 50%.");
+    return { mes, alunoIds: ids as string[], reajuste };
   })
   .handler(async ({ data, context }): Promise<{ geradas: number; ignoradas: number }> => {
     await exigirArea(context.supabase, context.userId, "financeiro", SO_EQUIPE);
@@ -170,8 +174,20 @@ export const gerarMensalidadesDoMes = createServerFn({ method: "POST" })
     if (candidatas.length > 0) {
       const { error } = await context.supabase
         .from("pagamentos")
-        .insert(candidatas.map(paraLinhaDeParcela));
+        .insert(
+          candidatas.map((c) =>
+            paraLinhaDeParcela({ ...c, valor: aplicarReajuste(c.valor, data.reajuste) }),
+          ),
+        );
       if (error) throw error;
+      if (data.reajuste > 0) {
+        // Rastro nos logs do Worker, sem dado pessoal.
+        console.info("[financeiro] mensalidades geradas com reajuste", {
+          por: context.userId,
+          percentual: data.reajuste,
+          quantidade: candidatas.length,
+        });
+      }
     }
     return { geradas: candidatas.length, ignoradas: escolhidos.size - candidatas.length };
   });
