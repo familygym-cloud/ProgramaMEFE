@@ -18,6 +18,8 @@ import {
   listarFinanceiro,
   type PagamentoFinanceiro,
 } from "@/lib/pagamentos.functions";
+import { mensagemDeRenovacao, mensagemParaSumido } from "@/lib/retencao";
+import { listarRetencao } from "@/lib/retencao.functions";
 import { linkWhatsapp, normalizarTelefoneBR } from "@/lib/site";
 
 export const Route = createFileRoute("/_authenticated/hoje")({
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/hoje")({
 
 /** Quantas atrasadas cabem aqui antes de mandar para o Financeiro. */
 const MAXIMO_DE_ATRASADAS = 10;
+const MAXIMO_DE_SUMIDOS = 10;
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dataBR = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("pt-BR");
@@ -72,6 +75,42 @@ function Secao({
         <div className="mt-3">{children}</div>
       )}
     </section>
+  );
+}
+
+function LinhaDeContato({
+  nome,
+  detalhe,
+  telefone,
+  mensagem,
+}: {
+  nome: string;
+  detalhe: string;
+  telefone: string | null;
+  mensagem: string;
+}) {
+  const numero = normalizarTelefoneBR(telefone ?? "");
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3">
+      <p>
+        <span className="font-medium">{nome}</span>
+        <span className="block text-sm text-muted-foreground">{detalhe}</span>
+      </p>
+      {numero ? (
+        <Button asChild size="sm" variant="outline" className="min-h-11 gap-2 rounded-full">
+          <a
+            href={linkWhatsapp(numero, mensagem)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Chamar ${nome} no WhatsApp (abre em outra aba)`}
+          >
+            <MessageCircle className="size-4" aria-hidden /> Chamar
+          </a>
+        </Button>
+      ) : (
+        <span className="text-xs text-muted-foreground">sem telefone</span>
+      )}
+    </li>
   );
 }
 
@@ -157,12 +196,16 @@ function Hoje() {
   const buscarParcelas = useServerFn(listarFinanceiro);
   const buscarAulas = useServerFn(listarAulas);
   const buscarPedidos = useServerFn(listarInteressados);
+  const buscarRetencao = useServerFn(listarRetencao);
   const pagar = useServerFn(definirPagamento);
   const mudarPedido = useServerFn(atualizarInteressado);
 
   const parcelas = useQuery({ queryKey: ["financeiro"], queryFn: () => buscarParcelas() });
   const aulas = useQuery({ queryKey: ["aulas-de-hoje"], queryFn: () => buscarAulas() });
   const pedidos = useQuery({ queryKey: ["interessados"], queryFn: () => buscarPedidos() });
+  const retencao = useQuery({ queryKey: ["retencao"], queryFn: () => buscarRetencao() });
+  const sumidos = retencao.data?.sumidos ?? [];
+  const contratos = retencao.data?.contratos ?? [];
 
   const dia = useMemo(
     () =>
@@ -351,6 +394,51 @@ function Hoje() {
             );
           })}
         </ul>
+      </Secao>
+
+      <Secao
+        titulo="Contratos terminando"
+        total={contratos.length}
+        carregando={retencao.isLoading}
+        erro={retencao.error}
+        vazio="Nenhum contrato terminando nos próximos 30 dias."
+      >
+        <ul>
+          {contratos.map((c) => (
+            <LinhaDeContato
+              key={c.alunoId}
+              nome={c.nome}
+              detalhe={`Última de ${c.parcelas} parcelas ${c.diasRestantes < 0 ? "venceu" : "vence"} em ${dataBR(c.ultimoVencimento)}`}
+              telefone={c.telefone}
+              mensagem={mensagemDeRenovacao(c.nome)}
+            />
+          ))}
+        </ul>
+      </Secao>
+
+      <Secao
+        titulo="Alunos sumidos"
+        total={sumidos.length}
+        carregando={retencao.isLoading}
+        erro={retencao.error}
+        vazio="Ninguém sumido entre quem tem presença registrada."
+      >
+        <ul>
+          {sumidos.slice(0, MAXIMO_DE_SUMIDOS).map((s) => (
+            <LinhaDeContato
+              key={s.alunoId}
+              nome={s.nome}
+              detalhe={`Sem treinar há ${s.dias} dias (última vez em ${dataBR(s.ultimoDia)})`}
+              telefone={s.telefone}
+              mensagem={mensagemParaSumido(s.nome)}
+            />
+          ))}
+        </ul>
+        {sumidos.length > MAXIMO_DE_SUMIDOS ? (
+          <p className="pt-2 text-sm text-muted-foreground">
+            Mostrando os {MAXIMO_DE_SUMIDOS} que pararam há menos tempo.
+          </p>
+        ) : null}
       </Secao>
     </main>
   );
