@@ -52,9 +52,9 @@ function NavegacaoDesktop() {
 }
 
 /**
- * Entrar e Criar conta (ou o atalho para a área de quem já entrou). O único botão amarelo do
- * cabeçalho é o "Fale conosco"; aqui os botões são secundários. `empilhado` é o menu do celular:
- * dois botões lado a lado.
+ * Entrar (ou o atalho para a área de quem já entrou). No celular (`empilhado`) vem abaixo do botão de
+ * matrícula. "Criar conta" é coisa de aluno e fica na tela de acesso e no rodapé, para o visitante
+ * não confundir com matrícula.
  */
 function AcoesConta({
   aoClicar,
@@ -65,38 +65,31 @@ function AcoesConta({
 }) {
   const { logado } = useSessao();
   const tamanho = empilhado ? "lg" : "md";
-  const grupo = empilhado ? "grid grid-cols-2 gap-3" : "flex items-center gap-2";
+  const largura = empilhado ? "w-full" : undefined;
   if (logado) {
     return (
-      <div className={grupo}>
-        <Link
-          to="/app"
-          onClick={aoClicar}
-          className={botaoMarca("secundario", tamanho, empilhado ? "col-span-2" : undefined)}
-        >
-          Ir para minha área
-        </Link>
-      </div>
+      <Link to="/app" onClick={aoClicar} className={botaoMarca("secundario", tamanho, largura)}>
+        Ir para minha área
+      </Link>
     );
   }
   return (
-    <div className={grupo}>
+    <>
+      <Link
+        to="/comece"
+        onClick={aoClicar}
+        className={botaoMarca("primario", tamanho, empilhado ? "w-full" : "order-last")}
+      >
+        Matricule-se
+      </Link>
       <Link
         to="/auth"
         onClick={aoClicar}
-        className={botaoMarca(empilhado ? "secundario" : "fantasma", tamanho)}
+        className={botaoMarca(empilhado ? "secundario" : "fantasma", tamanho, largura)}
       >
         Entrar
       </Link>
-      <Link
-        to="/auth"
-        search={{ modo: "signup" }}
-        onClick={aoClicar}
-        className={botaoMarca("secundario", tamanho)}
-      >
-        Criar conta
-      </Link>
-    </div>
+    </>
   );
 }
 
@@ -164,7 +157,7 @@ function MenuMobile({
             <AcoesConta aoClicar={aoFechar} empilhado />
             <div className="flex gap-3">
               <ComoChegar variante="secundario" tamanho="lg" className="flex-1 px-3" />
-              <FaleConosco variante="primario" tamanho="lg" className="flex-1 px-3" />
+              <FaleConosco variante="secundario" tamanho="lg" className="flex-1 px-3" />
             </div>
           </div>
         </div>
@@ -204,7 +197,8 @@ export function SiteHeader() {
         <NavegacaoDesktop />
         <div className="hidden items-center gap-2 lg:flex">
           <AcoesConta />
-          <FaleConosco variante="primario" tamanho="md" />
+          {/* Só cabe em tela larga; nas menores o contato está no menu, na barra e no rodapé. */}
+          <FaleConosco variante="secundario" tamanho="md" className="hidden xl:inline-flex" />
         </div>
         <button
           ref={botao}

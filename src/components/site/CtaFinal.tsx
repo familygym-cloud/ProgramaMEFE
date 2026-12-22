@@ -49,8 +49,8 @@ export function CtaFinal({
                 Ir para minha área <ArrowRight />
               </Link>
             ) : (
-              <Link to="/auth" search={{ modo: "signup" }} className={botaoMarca("escuro", "lg")}>
-                Criar conta <ArrowRight />
+              <Link to="/comece" className={botaoMarca("escuro", "lg")}>
+                Quero me matricular <ArrowRight />
               </Link>
             )}
             {mostrarPlanos ? (
@@ -63,9 +63,15 @@ export function CtaFinal({
                 Ver a grade de aulas
               </Link>
             ) : null}
-            <Link to="/comece" className={botaoMarca("contorno-escuro", "lg")}>
-              Quero me matricular
-            </Link>
+            {logado ? null : (
+              <Link
+                to="/auth"
+                search={{ modo: "signup" }}
+                className={botaoMarca("contorno-escuro", "lg")}
+              >
+                Criar conta de aluno
+              </Link>
+            )}
             <Link to="/app" search={{ demo: true }} className={botaoMarca("contorno-escuro", "lg")}>
               Ver a área do aluno em ação
             </Link>
