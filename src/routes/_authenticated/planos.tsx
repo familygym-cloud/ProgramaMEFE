@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Info, Tags } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { BadgeCheck, Info, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -61,16 +61,6 @@ function Planos() {
               hora de fechar a matrícula do aluno.
             </p>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="gap-2 rounded-full text-xs uppercase tracking-widest"
-          >
-            <Link to="/dashboard">
-              <ArrowLeft className="size-3.5" /> Painel
-            </Link>
-          </Button>
         </header>
 
         <div role="group" aria-label="Filtrar por categoria" className="flex flex-wrap gap-2">

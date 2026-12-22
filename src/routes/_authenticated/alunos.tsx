@@ -2,16 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ArrowLeft,
-  FileUp,
-  Loader2,
-  MessageCircle,
-  Pencil,
-  Search,
-  UserPlus,
-  Wallet,
-} from "lucide-react";
+import { FileUp, Loader2, MessageCircle, Pencil, Search, UserPlus, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Selo } from "@/components/app/ui";
 import { FormularioDoAluno } from "@/components/alunos/FormularioDoAluno";
@@ -170,16 +161,6 @@ function Alunos() {
               <p className="text-xs text-brand-onblack/60">Cadastro, edição e importação</p>
             </div>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="gap-2 rounded-full border-brand-yellow/40 bg-transparent text-xs uppercase tracking-widest text-brand-onblack hover:bg-brand-yellow hover:text-brand-black"
-          >
-            <Link to="/dashboard">
-              <ArrowLeft className="size-3.5" /> Painel
-            </Link>
-          </Button>
         </div>
       </header>
 

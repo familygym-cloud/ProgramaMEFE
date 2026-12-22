@@ -1,8 +1,9 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { MenuEquipe } from "@/components/equipe/MenuEquipe";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirSegundaEtapaCumprida, semSegundaEtapaConcluida } from "@/lib/auth-mfa";
-import { areaDaRota, destinoDaEquipe, ehEquipe, podeAcessar } from "@/lib/papeis";
+import { areaDaRota, destinoDaEquipe, ehEquipe, podeAcessar, temMenuDaEquipe } from "@/lib/papeis";
 import { papeisDoUsuario } from "@/lib/staff";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -36,5 +37,15 @@ export const Route = createFileRoute("/_authenticated")({
     }
     return { user };
   },
-  component: () => <Outlet />,
+  component: TelasLogadas,
 });
+
+function TelasLogadas() {
+  const pathname = useLocation({ select: (l) => l.pathname });
+  return (
+    <>
+      {temMenuDaEquipe(pathname) ? <MenuEquipe /> : null}
+      <Outlet />
+    </>
+  );
+}

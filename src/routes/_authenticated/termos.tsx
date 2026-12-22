@@ -1,15 +1,8 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CalendarClock,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, CalendarClock, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -189,16 +182,6 @@ function Termos() {
               registre o termo direto daqui.
             </p>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="gap-2 rounded-full text-xs uppercase tracking-widest"
-          >
-            <Link to="/dashboard">
-              <ArrowLeft className="size-3.5" /> Painel
-            </Link>
-          </Button>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">

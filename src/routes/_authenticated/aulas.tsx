@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  ArrowLeft,
   CalendarPlus,
   Clock,
   LayoutList,
@@ -179,16 +178,6 @@ function Aulas() {
             Aulas e presenças
           </span>
         </div>
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="gap-2 rounded-full border-brand-yellow/40 bg-transparent text-xs uppercase tracking-widest text-brand-onblack hover:bg-brand-yellow hover:text-brand-black"
-        >
-          <Link to="/dashboard">
-            <ArrowLeft className="size-3.5" /> Painel
-          </Link>
-        </Button>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">

@@ -36,6 +36,18 @@ const ver = async (texto) => {
 
 await p.goto(`${SITE}/alunos`);
 
+await passo("a recepção troca de tela pelo menu, sem ver o painel da gestão", async () => {
+  const menu = p.getByRole("navigation", { name: "Menu da equipe" });
+  await menu.getByRole("link", { name: "Financeiro" }).click();
+  await p.waitForURL(/\/financeiro$/, { timeout: 8000 });
+  await menu.locator('a[aria-current="page"]', { hasText: "Financeiro" }).waitFor();
+  if ((await menu.getByRole("link", { name: "Painel" }).count()) > 0) {
+    throw new Error("a recepção não devia ver o Painel");
+  }
+  await menu.getByRole("link", { name: "Alunos" }).click();
+  await p.waitForURL(/\/alunos$/, { timeout: 8000 });
+});
+
 await passo("tela vazia convida a cadastrar", async () => {
   await ver("Nenhum aluno cadastrado ainda");
 });
