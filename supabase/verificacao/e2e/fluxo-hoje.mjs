@@ -45,7 +45,16 @@ const parcela = (n, alunoN, vencimento) => ({
   metodo: "Pix",
 });
 
-await banco("alunos", [aluno(1, "Vera Hoje"), aluno(2, "Ivo Atraso")]);
+await banco("alunos", [
+  aluno(1, "Vera Hoje"),
+  aluno(2, "Ivo Atraso"),
+  aluno(3, "Nina Sumida"),
+  aluno(4, "Caio Contrato"),
+]);
+await banco("acessos", [
+  { id: uuid(300), aluno_id: uuid(3), momento: `${dia(-20)}T12:00:00Z`, dia: dia(-20) },
+]);
+await banco("pagamentos", [{ ...parcela(3, 4, dia(12)), parcela: 6, total_parcelas: 6 }]);
 await banco("pagamentos", [parcela(1, 1, dia()), parcela(2, 2, dia(-9))]);
 await banco("aulas", [
   { data: dia(), horario: "07:00", modalidade: "Natação", professor: "Teste", vagas: 12 },
@@ -88,6 +97,14 @@ await passo("mostra cada assunto na sua seção", async () => {
   await ver(secao("Em atraso"), "9 dias");
   await ver(secao("Aulas de hoje"), "Natação");
   await ver(secao("Pedidos do site sem contato"), "Lia Pedido");
+});
+
+await passo("aponta quem sumiu e o contrato que está acabando", async () => {
+  await ver(secao("Alunos sumidos"), "Sem treinar há 20 dias");
+  await ver(secao("Contratos terminando"), "Caio Contrato");
+  await secao("Alunos sumidos")
+    .getByRole("link", { name: /Chamar Nina Sumida no WhatsApp/ })
+    .waitFor();
 });
 
 await passo("dá baixa na parcela que vence hoje", async () => {
