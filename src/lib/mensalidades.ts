@@ -280,6 +280,28 @@ export function mensalidadesDoMes(
   return candidatas.sort((a, b) => a.alunoNome.localeCompare(b.alunoNome, "pt-BR"));
 }
 
+export const MAX_REAJUSTE = 50;
+
+/**
+ * Lê o percentual digitado ("5", "5,5", "7.25%"). Vazio é zero. Fora de 0 a 50, com mais de duas
+ * casas ou que não seja número: `NaN`.
+ */
+export function lerReajuste(valor: unknown): number {
+  if (valor === undefined || valor === null) return 0;
+  if (typeof valor !== "string" && typeof valor !== "number") return NaN;
+  const texto = String(valor).replace("%", "").trim().replace(",", ".");
+  if (texto === "") return 0;
+  if (!/^\d+(\.\d{1,2})?$/.test(texto)) return NaN;
+  const n = Number(texto);
+  return n <= MAX_REAJUSTE ? n : NaN;
+}
+
+/** Valor com o reajuste, em contas de centavos inteiros (sem erro de vírgula flutuante). */
+export function aplicarReajuste(valor: number, percentual: number): number {
+  const centavos = Math.round(valor * 100);
+  return Math.round((centavos * (10_000 + Math.round(percentual * 100))) / 10_000) / 100;
+}
+
 export function paraLinhaDeParcela(c: MensalidadeCandidata): LinhaDeParcela {
   return {
     aluno_id: c.alunoId,

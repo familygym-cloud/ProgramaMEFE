@@ -61,9 +61,19 @@ await passo("o próximo mês traz só a Ana, com o valor e a forma da última pa
   await ver("R$ 123,45");
   if ((await p.getByRole("dialog").getByText("Caio Inativo").count()) > 0)
     throw new Error("Caio (inativo) não devia entrar");
+  // Reajuste: mostra o valor novo ao lado do antigo, trava o botão se for inválido e grava o novo.
+  const campo = p.getByLabel("Reajuste (%), opcional");
+  await campo.fill("80");
+  await ver("Digite um número de 0 a 50");
+  if (await p.getByRole("button", { name: "Gerar 1 mensalidade(s)" }).isEnabled())
+    throw new Error("o botão devia travar com reajuste inválido");
+  await campo.fill("10");
+  await ver("R$ 135,80");
+  await ver("antes R$ 123,45");
   await p.getByRole("button", { name: "Gerar 1 mensalidade(s)" }).click();
   await ver("1 mensalidade gerada.");
   await ver(refProximo);
+  await ver("R$ 135,80");
 });
 
 await passo("repetir a geração não encontra mais nada para o mês", async () => {

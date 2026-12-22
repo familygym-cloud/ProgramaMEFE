@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  aplicarReajuste,
+  lerReajuste,
   lerValorEmReais,
   MAX_PARCELAS_POR_EXCLUSAO,
   mensalidadesDoMes,
@@ -259,5 +261,24 @@ describe("mensalidadesDoMes", () => {
       [p("a", "2026-10-10", 123.45, { metodo: "Cheque" })],
     );
     expect(r[0]?.metodo).toBe("Pix");
+  });
+});
+
+describe("reajuste", () => {
+  it("lê o percentual com vírgula, ponto ou %, e vazio é zero", () => {
+    expect(["", "5", "5,5", "7.25%", 10, undefined].map(lerReajuste)).toEqual([
+      0, 5, 5.5, 7.25, 10, 0,
+    ]);
+  });
+  it("recusa negativo, acima de 50, casas demais e texto", () => {
+    for (const v of ["-1", "50,01", "1,234", "abc", "1e1", {}]) {
+      expect(lerReajuste(v), String(v)).toBeNaN();
+    }
+  });
+  it("calcula em centavos, arredondando para cima na metade", () => {
+    expect(aplicarReajuste(123.45, 0)).toBe(123.45);
+    expect(aplicarReajuste(123.45, 10)).toBe(135.8);
+    expect(aplicarReajuste(100, 5.5)).toBe(105.5);
+    expect(aplicarReajuste(0.1, 50)).toBe(0.15);
   });
 });
